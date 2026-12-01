@@ -89,9 +89,8 @@ p { line-height: 1.6; overflow-wrap: anywhere; }
   font: bold 1.23rem Georgia, serif;
   letter-spacing: 0;
 }
-.quick-nav { display: none; }
-.primary-nav { display: flex; justify-content: center; gap: 3px; min-width: 0; }
-.primary-nav a, .quick-nav a, .cart-link, .icon-button {
+.primary-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-width: 0; }
+.primary-nav a, .cart-link, .icon-button {
   min-height: 40px;
   border-radius: 9px;
   display: inline-flex;
@@ -103,14 +102,13 @@ p { line-height: 1.6; overflow-wrap: anywhere; }
   white-space: nowrap;
   font-size: .91rem;
 }
-.primary-nav a, .quick-nav a { color: var(--muted); }
-.primary-nav a:hover, .primary-nav a.active, .quick-nav a:hover, .quick-nav a.active,
+.primary-nav a { color: var(--muted); padding-inline: clamp(6px, .9vw, 10px); }
+.primary-nav a:hover, .primary-nav a.active,
 .cart-link:hover, .cart-link.active,
 .icon-button:hover, .icon-button[aria-expanded="true"] { background: #473254; color: var(--text); }
 .header-actions { display: flex; gap: 5px; align-items: center; justify-content: flex-end; }
 .cart-link, .icon-button { color: var(--text); border: 1px solid #685078; background: #2f2140; }
 .icon-button { width: 40px; padding: 0; flex: none; }
-.navigation-toggle { display: none; }
 .cart-count {
   min-width: 1.06rem;
   min-height: 1.06rem;
@@ -129,7 +127,6 @@ p { line-height: 1.6; overflow-wrap: anywhere; }
 .person-symbol { position: relative; width: 16px; height: 17px; }
 .person-symbol::before { content: ""; position: absolute; inset: 0 auto auto 4px; width: 8px; height: 8px; border: 1.5px solid currentColor; border-radius: 50%; }
 .person-symbol::after { content: ""; position: absolute; inset: auto 0 0; height: 7px; border: 1.5px solid currentColor; border-radius: 8px 8px 3px 3px; }
-.menu-symbol { width: 15px; height: 2px; background: currentColor; box-shadow: 0 -5px currentColor, 0 5px currentColor; }
 .account-anchor { position: relative; }
 .account-panel {
   position: absolute;
@@ -348,32 +345,20 @@ label { min-width: 0; }
 .result-page .cart-main { grid-template-columns: minmax(0, 1fr); justify-items: start; }
 
 @media (max-width: 1040px) {
-  .header-inner { grid-template-columns: minmax(0, 1fr) auto auto; position: relative; min-height: 63px; }
-  .quick-nav { display: flex; gap: 3px; }
-  .primary-nav a.quick-link-0, .primary-nav a.quick-link-1 { display: none; }
-  .navigation-toggle { display: inline-flex; }
-  .primary-nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    inset-inline: var(--space);
-    padding: 7px;
-    background: #2d2038;
-    border: 1px solid var(--line);
-    border-radius: 0 0 10px 10px;
-    box-shadow: 0 14px 24px #10091bbb;
-  }
-  .primary-nav.is-open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .primary-nav a { justify-content: flex-start; }
   .cart-main { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 650px) {
-  .quick-nav a:first-child { display: none; }
-  .primary-nav a.quick-link-0 { display: inline-flex; }
+@media (max-width: 800px) {
+  .header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    padding-block: 8px 4px;
+  }
+  .header-actions { grid-area: 1 / 2; }
+  .primary-nav { grid-column: 1 / -1; grid-row: 2; gap: 0 3px; }
+  .primary-nav a { min-height: 36px; }
 }
 @media (max-width: 540px) {
-  .quick-nav a { min-height: 36px; padding-inline: 6px; font-size: .85rem; }
-  .header-inner { gap: 6px; }
+  .primary-nav a { padding-inline: clamp(4px, 1.3vw, 8px); font-size: .84rem; }
   .brand-mark { width: 25px; height: 26px; font-size: 1rem; }
   .wordmark { gap: 5px; }
   .header-actions { gap: 4px; }
@@ -389,8 +374,7 @@ label { min-width: 0; }
   .cart-table-container td { border: 0; padding: 0; }
   .cart-table-container td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: .74rem; }
 }
-@media (max-width: 365px) {
-  .header-inner { grid-template-columns: minmax(0, 1fr) auto; }
-  .quick-nav { grid-column: 1 / -1; grid-row: 2; }
-  .quick-nav a { min-height: 32px; }
+@media (max-width: 360px) {
+  .primary-nav { column-gap: 1px; }
+  .primary-nav a { padding-inline: 2px; }
 }

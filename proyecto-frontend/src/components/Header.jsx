@@ -14,24 +14,24 @@ export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const headerRef = useRef(null);
-  const [menu, setMenu] = useState(null);
+  const [accountRoute, setAccountRoute] = useState(null);
   const { cartCount, fetchCartCount, clearCartCount } = useCart();
   const signedIn = Boolean(localStorage.getItem('token'));
   const isAdmin = signedIn && localStorage.getItem('isAdmin') === 'true';
-  const open = menu?.route === location.key ? menu.panel : null;
+  const accountOpen = accountRoute === location.key;
 
   useEffect(() => {
     fetchCartCount();
   }, [location.pathname, fetchCartCount]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!accountOpen) return;
     function handlePointer(event) {
-      if (!headerRef.current?.contains(event.target)) setMenu(null);
+      if (!headerRef.current?.contains(event.target)) setAccountRoute(null);
     }
     function handleKey(event) {
       if (event.key === 'Escape') {
-        setMenu(null);
+        setAccountRoute(null);
         headerRef.current?.querySelector('[aria-expanded="true"]')?.focus();
       }
     }
@@ -41,44 +41,33 @@ export default function Header() {
       document.removeEventListener('pointerdown', handlePointer);
       document.removeEventListener('keydown', handleKey);
     };
-  }, [open]);
-
-  function toggle(panel) {
-    setMenu(open === panel ? null : { panel, route: location.key });
-  }
+  }, [accountOpen]);
 
   function logout() {
     localStorage.removeItem('token');
     localStorage.removeItem('isAdmin');
     clearCartCount();
-    setMenu(null);
+    setAccountRoute(null);
     navigate('/');
   }
 
   return (
     <header className="site-header" ref={headerRef}>
       <div className="header-inner">
-        <Link className="wordmark" to="/home" onClick={() => setMenu(null)}>
+        <Link className="wordmark" to="/home" onClick={() => setAccountRoute(null)}>
           <span className="brand-mark" aria-hidden="true">P</span>
           PosterDream
         </Link>
 
-        <div className="quick-nav" role="navigation" aria-label="Accesos rápidos">
-          {links.slice(0, 2).map(([label, path]) => (
-            <NavLink key={path} to={path} onClick={() => setMenu(null)}>{label}</NavLink>
+        <nav className="primary-nav" aria-label="Navegación principal">
+          {links.map(([label, path]) => (
+            <NavLink key={path} to={path} onClick={() => setAccountRoute(null)}>{label}</NavLink>
           ))}
-        </div>
-
-        <nav className={'primary-nav' + (open === 'nav' ? ' is-open' : '')}
-          id="primary-navigation" aria-label="Navegación principal">
-          {links.map(([label, path], index) => (
-            <NavLink key={path} to={path} className={index < 2 ? 'quick-link-' + index : undefined} onClick={() => setMenu(null)}>{label}</NavLink>
-          ))}
-          {isAdmin && <NavLink to="/admin" onClick={() => setMenu(null)}>Admin</NavLink>}
+          {isAdmin && <NavLink to="/admin" onClick={() => setAccountRoute(null)}>Admin</NavLink>}
         </nav>
 
         <div className="header-actions">
-          <NavLink className="cart-link" to="/carrito" aria-label={`Carrito, ${cartCount} productos`} onClick={() => setMenu(null)}>
+          <NavLink className="cart-link" to="/carrito" aria-label={`Carrito, ${cartCount} productos`} onClick={() => setAccountRoute(null)}>
             <span className="cart-symbol" aria-hidden="true" />
             <span className="cart-label">Carrito</span>
             <span className="cart-count" aria-hidden="true">{cartCount > 99 ? '99+' : cartCount}</span>
@@ -88,12 +77,13 @@ export default function Header() {
             {signedIn ? (
               <>
                 <button className="icon-button" aria-label="Mi cuenta"
-                  aria-expanded={open === 'account'} aria-controls="account-panel" onClick={() => toggle('account')}>
+                  aria-expanded={accountOpen} aria-controls="account-panel"
+                  onClick={() => setAccountRoute(accountOpen ? null : location.key)}>
                   <span className="person-symbol" aria-hidden="true" />
                 </button>
-                <div id="account-panel" className="account-panel" hidden={open !== 'account'}>
-                  <Link to="/perfil" onClick={() => setMenu(null)}>Ver perfil</Link>
-                  {isAdmin && <Link to="/admin" onClick={() => setMenu(null)}>Administración</Link>}
+                <div id="account-panel" className="account-panel" hidden={!accountOpen}>
+                  <Link to="/perfil" onClick={() => setAccountRoute(null)}>Ver perfil</Link>
+                  {isAdmin && <Link to="/admin" onClick={() => setAccountRoute(null)}>Administración</Link>}
                   <button type="button" onClick={logout}>Cerrar sesión</button>
                 </div>
               </>
@@ -103,11 +93,6 @@ export default function Header() {
               </Link>
             )}
           </div>
-
-          <button className="icon-button navigation-toggle" aria-label="Menú"
-            aria-expanded={open === 'nav'} aria-controls="primary-navigation" onClick={() => toggle('nav')}>
-            <span className="menu-symbol" aria-hidden="true" />
-          </button>
         </div>
       </div>
     </header>
