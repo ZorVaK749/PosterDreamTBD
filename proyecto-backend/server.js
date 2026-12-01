@@ -112,11 +112,14 @@ app.get('/api/productos', async (req, res) => {
 });
 
 app.get('/api/productos/:id', async (req, res) => {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+        return res.status(400).json({ message: 'ID de producto inválido.' });
+    }
     try {
         const producto = await Product.findById(req.params.id);
         if (!producto) return res.status(404).json({ message: 'Producto no encontrado' });
         res.json(producto);
-    } catch (err) { res.status(500).json({ message: 'Error de servidor o ID inválido' }); }
+    } catch (err) { res.status(500).json({ message: 'No se pudo consultar el producto.' }); }
 });
 
 app.get('/api/blogs', async (req, res) => {
@@ -187,7 +190,7 @@ app.get('/api/carrito', authMiddleware, async (req, res) => {
     try {
         const carrito = await Carrito.findOne({ user: req.usuario.id }).populate('items.producto');
         if (!carrito) return res.json([]);
-        res.json(carrito.items);
+        res.json(carrito.items.filter(item => item.producto));
     } catch (err) { res.status(500).json({ message: 'Error en el servidor' }); }
 });
 
@@ -229,24 +232,66 @@ app.delete('/api/carrito/vaciar', authMiddleware, async (req, res) => {
 });
 
 // Administración de productos y usuarios.
+function productFields(body) {
+    const fields = {};
+    for (const name of ['nombre', 'imagen', 'categoria', 'descripcion']) {
+        if (!Object.hasOwn(body, name)) continue;
+        if (typeof body[name] !== 'string') return null;
+        fields[name] = body[name].trim();
+    }
+    if (Object.hasOwn(body, 'precio')) {
+        const { precio } = body;
+        if (typeof precio !== 'number' && (typeof precio !== 'string' || !precio.trim())) return null;
+        fields.precio = Number(precio);
+        if (!Number.isFinite(fields.precio) || fields.precio < 0) return null;
+    }
+    return Object.keys(fields).length ? fields : null;
+}
+
+function handleProductError(error, res) {
+    if (error instanceof mongoose.Error.ValidationError) {
+        return res.status(400).json({ message: 'Revisa los campos obligatorios y el precio del producto.' });
+    }
+    return res.status(500).json({ message: 'No se pudo guardar el producto.' });
+}
+
 app.post('/api/productos', [authMiddleware, adminMiddleware], async (req, res) => {
-    const { nombre, precio, imagen, categoria, descripcion } = req.body;
-    const nuevoProducto = new Product({ nombre, precio: parseFloat(precio), imagen, categoria, descripcion });
-    const productoGuardado = await nuevoProducto.save();
-    res.status(201).json(productoGuardado);
+    const fields = productFields(req.body);
+    if (!fields) return res.status(400).json({ message: 'Los datos del producto no son válidos.' });
+    try {
+        const producto = await Product.create(fields);
+        res.status(201).json(producto);
+    } catch (error) {
+        handleProductError(error, res);
+    }
 });
 
 app.delete('/api/productos/:id', [authMiddleware, adminMiddleware], async (req, res) => {
-    const producto = await Product.findById(req.params.id);
-    if (!producto) return res.status(404).json({ message: 'Producto no encontrado' });
-    await producto.deleteOne();
-    res.status(200).json({ message: 'Producto eliminado con éxito' });
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+        return res.status(400).json({ message: 'ID de producto inválido.' });
+    }
+    try {
+        const producto = await Product.findByIdAndDelete(req.params.id);
+        if (!producto) return res.status(404).json({ message: 'Producto no encontrado' });
+        res.status(200).json({ message: 'Producto eliminado con éxito' });
+    } catch {
+        res.status(500).json({ message: 'No se pudo eliminar el producto.' });
+    }
 });
 
 app.put('/api/productos/:id', [authMiddleware, adminMiddleware], async (req, res) => {
-    const producto = await Product.findByIdAndUpdate(req.params.id, { $set: req.body }, { new: true });
-    if (!producto) return res.status(404).json({ message: 'Producto no encontrado' });
-    res.status(200).json(producto);
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+        return res.status(400).json({ message: 'ID de producto inválido.' });
+    }
+    const fields = productFields(req.body);
+    if (!fields) return res.status(400).json({ message: 'Los datos del producto no son válidos.' });
+    try {
+        const producto = await Product.findByIdAndUpdate(req.params.id, { $set: fields }, { new: true, runValidators: true });
+        if (!producto) return res.status(404).json({ message: 'Producto no encontrado' });
+        res.status(200).json(producto);
+    } catch (error) {
+        handleProductError(error, res);
+    }
 });
 
 app.get('/api/users', [authMiddleware, adminMiddleware], async (req, res) => {

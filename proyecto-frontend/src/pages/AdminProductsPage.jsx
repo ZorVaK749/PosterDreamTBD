@@ -83,12 +83,15 @@ function AdminProductsPage() {
                   <td data-label="Nombre">{producto.nombre}</td>
                   <td data-label="Precio">${producto.precio}</td>
                   <td data-label="Acciones">
-                    <button
-                      className="acciones-btn delete-btn"
-                      onClick={() => handleDelete(producto._id)}
-                    >
-                      Eliminar
-                    </button>
+                    <div className="table-actions">
+                      <Link className="acciones-btn" to={'/admin/productos/' + producto._id + '/editar'}>Editar</Link>
+                      <button
+                        className="acciones-btn delete-btn"
+                        onClick={() => handleDelete(producto._id)}
+                      >
+                        Eliminar
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))

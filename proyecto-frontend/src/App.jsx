@@ -15,7 +15,7 @@ import MainLayout from './components/MainLayout';
 import AdminLayout from './components/AdminLayout';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminProductsPage from './pages/AdminProductsPage';
-import AdminNewProductPage from './pages/AdminNewProductPage';
+import AdminProductFormPage from './pages/AdminProductFormPage';
 import AdminUsersPage from './pages/AdminUsersPage';
 
 function App() {
@@ -43,7 +43,8 @@ function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboardPage />} />
           <Route path="productos" element={<AdminProductsPage />} />
-          <Route path="productos/nuevo" element={<AdminNewProductPage />} />
+          <Route path="productos/nuevo" element={<AdminProductFormPage />} />
+          <Route path="productos/:id/editar" element={<AdminProductFormPage />} />
           <Route path="usuarios" element={<AdminUsersPage />} />
         </Route>
 
