@@ -202,7 +202,7 @@ input::placeholder, textarea::placeholder { color: #bcabc6; }
 textarea { resize: vertical; min-height: 88px; }
 label { min-width: 0; }
 .form-group { display: grid; gap: 4px; }
-.hero, .productos-hero, .about-hero, .blogs-hero, .blog-detalle-hero {
+.hero, .about-hero, .blogs-hero, .blog-detalle-hero {
   padding: clamp(26px, 5vw, 65px);
   min-width: 0;
   background: linear-gradient(114deg, #322043 18%, #461d52db);
@@ -210,16 +210,16 @@ label { min-width: 0; }
   border-radius: var(--radius);
   box-shadow: 0 16px 48px #170c22aa;
 }
-.hero h1, .productos-hero h1, .about-hero h1, .blogs-hero h1, .blog-detalle-hero h1 {
+.hero h1, .about-hero h1, .blogs-hero h1, .blog-detalle-hero h1 {
   font: 600 clamp(2rem, 6.3vw, 4.25rem)/1.02 Georgia, serif;
   letter-spacing: -.045em;
 }
-.hero p, .productos-hero p, .about-hero p, .blogs-hero p, .blog-detalle-hero p { margin-top: 13px; color: #eed9f4; max-width: 57ch; }
+.hero p, .about-hero p, .blogs-hero p, .blog-detalle-hero p { margin-top: 13px; color: #eed9f4; max-width: 57ch; }
 .site-main > main.home-page, .site-main > main.catalog-page {
   width: min(100%, 1000px);
   padding-block: clamp(24px, 4vw, 44px);
 }
-.home-page .hero, .catalog-page .productos-hero {
+.home-page .hero {
   width: fit-content;
   margin-inline: auto;
   text-align: center;
@@ -227,8 +227,6 @@ label { min-width: 0; }
   border-color: #8b6798a6;
   border-radius: 9px;
   box-shadow: 0 5px 18px #120a1c55;
-}
-.home-page .hero {
   max-width: min(100%, 580px);
   display: grid;
   justify-items: center;
@@ -250,22 +248,25 @@ label { min-width: 0; }
 .feature-card p { margin-top: 6px; color: var(--muted); font-size: .91rem; }
 
 /* Catalog and detail */
-.catalog-page .productos-hero {
-  max-width: min(100%, 480px);
-  padding: 13px clamp(15px, 3vw, 29px);
+.productos-hero {
+  width: min(100%, 480px);
+  margin-inline: auto;
+  text-align: center;
+  padding: clamp(14px, 1.6vw, 19px) clamp(16px, 2.2vw, 24px);
+  border: 1px solid #79568980;
+  border-radius: 10px;
+  background: #30203bea;
 }
-.catalog-page .productos-hero h1 {
-  font-family: inherit;
-  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
-  font-weight: 700;
+.productos-hero h1 {
+  font-size: clamp(1.55rem, 3vw, 2.1rem);
+  line-height: 1.2;
   letter-spacing: -.025em;
 }
-.catalog-page .productos-hero p { margin: 5px auto 0; font-size: .92rem; }
-.catalog-collection { margin-top: 17px; }
+.productos-hero p { margin-top: 9px; color: #eed9f4; font-size: .95rem; line-height: 1.6; }
+.catalog-collection { margin-top: clamp(24px, 3vw, 34px); }
 .productos-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 208px));
-  justify-content: center;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 177px), 220px));
   gap: 14px;
   align-items: stretch;
 }
